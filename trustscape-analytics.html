@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trustscape - Analytics Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/1.2.1/chartjs-plugin-zoom.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --accent-color: #3B82F6;
+            --success-color: #059669;
+            --warning-color: #F59E0B;
+            --danger-color: #DC2626;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --border-color: #475569;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+            box-shadow: var(--shadow-lg);
+            color: var(--accent-color);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .meeting-container {
+            padding: 100px 20px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .meeting-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .meeting-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3B82F6;
+        }
+
+        .meeting-content {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .video-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .qa-display-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .qa-display-container h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #3B82F6;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: space-between;
+        }
+
+        .qa-navigation {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qa-nav-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .qa-nav-btn:hover:not(:disabled) {
+            background: #2563EB;
+            transform: translateY(-1px);
+        }
+
+        .qa-nav-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .qa-play-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 90px;
+            justify-content: center;
+        }
+
+        .qa-play-btn:hover {
+            background: #047857;
+            transform: translateY(-1px);
+        }
+
+        .qa-play-btn.playing {
+            background: var(--warning-color);
+        }
+
+        .qa-play-btn.playing:hover {
+            background: #D97706;
+        }
+
+        .qa-placeholder {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .qa-display-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .qa-item {
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .qa-item h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qa-item p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .video-wrapper {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 1rem;
+        }
+
+        .video-player {
+            width: 100%;
+            height: auto;
+            display: block;
+            max-height: 400px;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .emotion-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emotion-indicator span:first-child {
+            font-size: 1.5rem;
+        }
+
+        .emotion-chart-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .emotion-chart-container h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        .transcript-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #3B82F6;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .transcript-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+        }
+
+        .transcript-table thead {
+            background: var(--bg-tertiary);
+        }
+
+        .transcript-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .transcript-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .transcript-table tbody tr {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .transcript-table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .transcript-table tbody tr.selected {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .truncate-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.4;
+            max-height: 2.8em;
+        }
+
+        .play-btn-inline {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .play-btn-inline:hover {
+            background: #2563EB;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .report-container {
+            padding: 100px 20px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .report-header {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .report-header-content h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3B82F6;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .qa-info-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .qa-info-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .qa-info-btn:hover {
+            background: #2563EB;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .report-navigation {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0 0.5rem;
+            border-left: 2px solid var(--border-color);
+            border-right: 2px solid var(--border-color);
+        }
+
+        .report-nav-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .report-nav-btn:hover:not(:disabled) {
+            background: #2563EB;
+            transform: translateY(-2px);
+        }
+
+        .report-nav-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .back-to-playback-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .back-to-playback-btn:hover {
+            background: #2563EB;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .report-video-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .report-video-wrapper {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3B82F6;
+        }
+
+        .emotion-checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .emotion-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .emotion-checkbox:hover {
+            border-color: var(--border-color);
+        }
+
+        .emotion-checkbox input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .emotion-checkbox label {
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .emotion-color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-tertiary);
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .modal-question-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .modal-body p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .modal-timing {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .modal-timing i {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        .loading-spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideOutLeft {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-100%); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideOutRight {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100%); }
+        }
+
+        @media (max-width: 1024px) {
+            .video-section {
+                grid-template-columns: 1fr;
+            }
+            .report-header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .meeting-container, .report-container {
+                padding: 80px 10px 10px;
+            }
+            .meeting-header h2 {
+                font-size: 1.5rem;
+            }
+            .report-header {
+                padding: 1rem;
+            }
+            .report-header-content h1 {
+                font-size: 1.2rem;
+            }
+            .report-header-actions {
+                flex-direction: column;
+                width: 100%;
+                align-items: stretch;
+            }
+            .qa-info-buttons, .report-navigation {
+                justify-content: center;
+            }
+            .report-navigation {
+                border-left: none;
+                border-right: none;
+                border-top: 2px solid var(--border-color);
+                border-bottom: 2px solid var(--border-color);
+                padding: 0.5rem 0;
+            }
+            .back-to-playback-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            .stat-card {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            .stat-card i {
+                font-size: 2rem;
+            }
+            .stat-card h3 {
+                font-size: 1.5rem;
+            }
+            .emotion-checkboxes {
+                gap: 0.5rem;
+            }
+            .emotion-checkbox {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .qa-info-btn, .report-nav-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .back-to-playback-btn {
+                font-size: 0.85rem;
+                padding: 0.5rem 1rem;
+            }
+            .modal-header h3 {
+                font-size: 1.2rem;
+            }
+            .modal-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#" onclick="window.history.back(); return false;" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to Dashboard
+    </a>
+
+    <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+        <i class="bi bi-sun-fill" id="themeIcon"></i>
+    </button>
+
+    <div class="meeting-container" id="meetingContainer">
+        <div class="meeting-header">
+            <h2>TrustView</h2>
+        </div>
+
+        <div class="meeting-content">
+            <div class="video-section">
+                <div class="qa-display-container" id="qaDisplayContainer">
+                    <h3>
+                        <span style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="bi bi-chat-left-quote"></i>
+                            Selected Q&A
+                        </span>
+                        <div class="qa-navigation">
+                            <button class="qa-nav-btn" id="prevQABtn" title="Previous Q&A">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <button class="qa-play-btn" id="qaPlayBtn" title="Play Answer" style="display: none;">
+                                <i class="bi bi-play-fill"></i>
+                                Play
+                            </button>
+                            <button class="qa-nav-btn" id="nextQABtn" title="Next Q&A">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </h3>
+                    <div class="qa-placeholder" id="qaPlaceholder">
+                        <i class="bi bi-hand-index" style="font-size: 3rem; display: block; margin-bottom: 1rem; color: var(--text-secondary);"></i>
+                        Select a Q&A pair from the table below to view details
+                    </div>
+                    <div class="qa-display-content" id="qaDisplayContent" style="display: none;"></div>
+                </div>
+
+                <div class="video-container">
+                    <div class="video-wrapper">
+                        <video id="candidateVideo" class="video-player" controls>
+                            <source src="" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="video-label">Candidate</div>
+                        <div class="emotion-indicator" id="emotionIndicator">
+                            <span id="emotionEmoji">😐</span>
+                            <span id="emotionName">Neutral</span>
+                        </div>
+                    </div>
+
+                    <div class="emotion-chart-container" id="emotionChartContainer" style="display: none;">
+                        <h3 class="d-flex justify-content-between align-items-center">
+                            <span>Emotion Analysis</span>
+                            <button class="btn btn-primary btn-sm" id="viewDetailedBtn">
+                                <i class="bi bi-bar-chart-fill"></i>
+                                View Report
+                            </button>
+                        </h3>
+                        <div class="chart-wrapper">
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="transcript-section">
+                <h3 class="section-title">
+                    <i class="bi bi-table"></i>
+                    Q&A Transcript
+                </h3>
+                <div id="transcriptLoading">
+                    <div class="loading-spinner"></div>
+                    <p style="text-align: center; color: var(--text-secondary);">Loading transcript...</p>
+                </div>
+                <div id="transcriptError" style="display: none; text-align: center; padding: 2rem;">
+                    <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: var(--warning-color); display: block; margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text-secondary);">Failed to load transcript data.</p>
+                </div>
+                <div class="table-wrapper" id="transcriptTableWrapper" style="display: none;">
+                    <table class="transcript-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">S.No</th>
+                                <th style="width: 35%;">Question</th>
+                                <th style="width: 35%;">Answer</th>
+                                <th style="width: 140px;">Answer Time</th>
+                                <th style="width: 100px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transcriptBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-container" id="reportContainer">
+        <div class="report-header">
+            <div class="report-header-content">
+                <h1>View Analysis Report</h1>
+                <p style="color: var(--text-secondary);" id="reportQuestionNumber">Selected Answer Analysis</p>
+            </div>
+
+            <div class="report-header-actions">
+                <div class="qa-info-buttons">
+                    <button class="qa-info-btn" id="showQuestionBtn" title="View Question">
+                        <i class="bi bi-question-circle-fill"></i>
+                    </button>
+                    <button class="qa-info-btn" id="showAnswerBtn" title="View Answer">
+                        <i class="bi bi-chat-text-fill"></i>
+                    </button>
+                </div>
+
+                <div class="report-navigation">
+                    <button class="report-nav-btn" id="reportPrevBtn" title="Previous Question">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button class="report-nav-btn" id="reportNextBtn" title="Next Question">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <button class="back-to-playback-btn" id="backToPlaybackBtn">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Playback
+                </button>
+            </div>
+        </div>
+
+        <div class="report-video-section">
+            <div class="report-video-wrapper">
+                <video id="reportVideo" class="video-player" controls>
+                    <source src="" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div class="video-label">Candidate</div>
+                <div class="emotion-indicator" id="reportEmotionIndicator">
+                    <span id="reportEmotionEmoji">😐</span>
+                    <span id="reportEmotionName">Neutral</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title">Emotion Intensity Over Answer Duration</h2>
+            </div>
+            <div class="emotion-checkboxes" id="emotionCheckboxes"></div>
+            <div class="chart-wrapper" style="height: 400px;">
+                <canvas id="detailedEmotionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <i class="bi bi-emoji-smile" style="color: var(--accent-color);"></i>
+                <div>
+                    <h3 id="totalEmotions">--</h3>
+                    <p>Total Emotions Detected</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-hand-thumbs-up" style="color: var(--success-color);"></i>
+                <div>
+                    <h3 id="positiveEmotions">--</h3>
+                    <p>Positive Emotions</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-hand-thumbs-down" style="color: var(--danger-color);"></i>
+                <div>
+                    <h3 id="negativeEmotions">--</h3>
+                    <p>Negative Emotions</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-stopwatch" style="color: var(--warning-color);"></i>
+                <div>
+                    <h3 id="answerDuration">--</h3>
+                    <p>Answer Duration</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="questionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="bi bi-question-circle-fill"></i> Question</h3>
+                <button class="modal-close-btn" onclick="closeQuestionModal()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-question-number" id="modalQuestionNumber">Question 1</div>
+                <p id="modalQuestionText">Question text will appear here...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="answerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="bi bi-chat-text-fill"></i> Answer</h3>
+                <button class="modal-close-btn" onclick="closeAnswerModal()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-question-number" id="modalAnswerNumber">Answer 1</div>
+                <p id="modalAnswerText">Answer text will appear here...</p>
+                <div class="modal-timing" id="modalAnswerTiming">
+                    <i class="bi bi-clock"></i>
+                    <span>Duration: 00:00 - 00:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Update these with your actual values
+        const interviewid = "439";
+        const baseUrl = "https://trustscapebucker.s3.ap-south-1.amazonaws.com/MP4Folder/";
+        const CONFIG = {
+            interviewId: interviewid,
+            videoUrl: `${baseUrl}${interviewid}/Answers/${interviewid}_candidate.mp4`,
+            transcriptUrl: `${baseUrl}${interviewid}/Answers/${interviewid}_Transcript.json`,
+            emotionUrl: `${baseUrl}${interviewid}/Answers/${interviewid}_emotion.json`,
+            offsetApiUrl: `https://your-api-url/api/Interview/getDifferencetime?interviewid=${interviewid}`,
+            corsProxies: ['https://api.allorigins.win/raw?url=', 'https://corsproxy.io/?']
+        };
+
+        const emotionColors = {
+            angry: '#DC2626', happy: '#059669', sad: '#3B82F6',
+            fear: '#7C3AED', surprise: '#F59E0B', disgust: '#EF4444', neutral: '#6B7280'
+        };
+
+        let transcript = [], emotionDataFull = [], answerTimeOffset = 0;
+        let selectedRow = null, sentimentChart = null, detailedChart = null, currentQAIndex = null;
+
+        // Utility functions
+        function timeToSeconds(timeStr) {
+            const parts = timeStr.split(':');
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+
+        function secondsToTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function timeToEmotionMinute(timeStr) {
+            const parts = timeStr.split(':');
+            return parseFloat(`${parts[0]}.${String(parts[1]).padStart(2, '0')}`);
+        }
+
+        function getAdjustedAnswerTimes(item) {
+            const adjustedStartSeconds = Math.max(0, timeToSeconds(item.AStart) - answerTimeOffset);
+            const adjustedEndSeconds = Math.max(0, timeToSeconds(item.AEnd) - answerTimeOffset);
+            const bufferedStartTime = secondsToTime(adjustedStartSeconds + 1);
+            
+            return {
+                startSeconds: adjustedStartSeconds,
+                endSeconds: adjustedEndSeconds,
+                startTime: secondsToTime(adjustedStartSeconds),
+                endTime: secondsToTime(adjustedEndSeconds),
+                emotionStartMinute: timeToEmotionMinute(bufferedStartTime),
+                emotionEndMinute: timeToEmotionMinute(secondsToTime(adjustedEndSeconds))
+            };
+        }
+
+        function getEmotionEmoji(emotion) {
+            const emojis = {
+                angry: '😠', happy: '😊', sad: '😢',
+                fear: '😨', surprise: '😲', disgust: '🤢', neutral: '😐'
+            };
+            return emojis[emotion] || '😐';
+        }
+
+        function getEmotionAtTime(seconds, item) {
+            const targetMinute = timeToEmotionMinute(secondsToTime(seconds + answerTimeOffset));
+            const framesInRange = getEmotionDataForRange(item);
+            
+            const closestFrame = framesInRange.reduce((prev, curr) => {
+                if (!curr.faces || curr.faces.length === 0) return prev;
+                const currMinute = curr.faces[0].minute;
+                const prevMinute = prev && prev.faces && prev.faces[0] ? prev.faces[0].minute : Infinity;
+                return Math.abs(currMinute - targetMinute) < Math.abs(prevMinute - targetMinute) ? curr : prev;
+            }, null);
+
+            if (closestFrame && closestFrame.faces && closestFrame.faces.length > 0) {
+                return {
+                    emotion: closestFrame.faces[0].dominant_emotion,
+                    emoji: getEmotionEmoji(closestFrame.faces[0].dominant_emotion)
+                };
+            }
+            return { emotion: 'neutral', emoji: '😐' };
+        }
+
+        function updateEmotionIndicator(videoElement, indicatorElement, emojiElement, nameElement, item) {
+            if (!item) return;
+            const currentTime = videoElement.currentTime;
+            const emotionData = getEmotionAtTime(currentTime, item);
+            emojiElement.textContent = emotionData.emoji;
+            nameElement.textContent = emotionData.emotion.charAt(0).toUpperCase() + emotionData.emotion.slice(1);
+            indicatorElement.style.display = 'flex';
+        }
+
+        async function fetchWithProxy(url, options = {}) {
+            try {
+                const response = await fetch(url, { ...options, mode: 'cors', headers: { 'Content-Type': 'application/json', ...options.headers }});
+                if (response.ok) return response;
+            } catch (error) {
+                console.log('Direct fetch failed, trying with CORS proxy...');
+            }
+
+            for (const proxy of CONFIG.corsProxies) {
+                try {
+                    const proxyUrl = proxy + encodeURIComponent(url);
+                    const response = await fetch(proxyUrl, options);
+                    if (response.ok) {
+                        console.log('Fetched successfully using proxy:', proxy);
+                        return response;
+                    }
+                } catch (error) {
+                    console.log('Proxy failed:', proxy);
+                }
+            }
+            throw new Error('All fetch attempts failed');
+        }
+
+        async function fetchOffsetTime() {
+            try {
+                const response = await fetch(CONFIG.offsetApiUrl, { method: 'GET', headers: { 'Content-Type': 'application/json' }});
+                if (!response.ok) throw new Error('Failed to fetch offset time');
+                const data = await response.json();
+                answerTimeOffset = data.difference_time ? timeToSeconds(data.difference_time) : 
+                                  data.differenceTime ? timeToSeconds(data.differenceTime) : 0;
+                console.log('✓ Offset time loaded:', answerTimeOffset, 'seconds');
+            } catch (error) {
+                console.error('✗ Error fetching offset time:', error);
+                answerTimeOffset = 0;
+            }
+        }
+
+        async function fetchTranscript() {
+            try {
+                const response = await fetchWithProxy(CONFIG.transcriptUrl);
+                const data = await response.json();
+                transcript = Array.isArray(data) ? data : 
+                           (data.transcript && Array.isArray(data.transcript)) ? data.transcript : [];
+                console.log('✓ Transcript loaded:', transcript.length, 'Q&A pairs');
+                return true;
+            } catch (error) {
+                console.error('✗ Error fetching transcript:', error);
+                transcript = [{ "QStart": "00:00", "QEnd": "00:00", "AStart": "00:00", "AEnd": "00:00",
+                    "QDuration": 0, "ADuration": 0, "Question": "Sample Question - Unable to load data",
+                    "Answer": "Sample Answer - Unable to load data" }];
+                return false;
+            }
+        }
+
+        async function fetchEmotionData() {
+            try {
+                const response = await fetchWithProxy(CONFIG.emotionUrl);
+                const data = await response.json();
+                emotionDataFull = Array.isArray(data) ? data :
+                                (data.emotionDetail && Array.isArray(data.emotionDetail)) ? data.emotionDetail :
+                                (Array.isArray(data) && data.length > 0 && data[0].emotionDetail) ? data[0].emotionDetail : [];
+                console.log('✓ Emotion data loaded:', emotionDataFull.length, 'frames');
+                return true;
+            } catch (error) {
+                console.error('✗ Error fetching emotion data:', error);
+                emotionDataFull = [];
+                return false;
+            }
+        }
+
+        function getEmotionDataForRange(item) {
+            if (!emotionDataFull || emotionDataFull.length === 0) return [];
+            const adjusted = getAdjustedAnswerTimes(item);
+            return emotionDataFull.filter(frame => {
+                if (!frame.faces || frame.faces.length === 0) return false;
+                const minute = frame.faces[0].minute;
+                return minute >= adjusted.emotionStartMinute && minute <= adjusted.emotionEndMinute;
+            });
+        }
+
+        function getSentimentDataForRange(item) {
+            const framesInRange = getEmotionDataForRange(item);
+            if (framesInRange.length === 0) return { labels: [], positive: [], negative: [], timePoints: [] };
+
+            const adjusted = getAdjustedAnswerTimes(item);
+            const labels = [], positiveData = [], negativeData = [], timePoints = [];
+            const positiveEmotions = ['happy', 'neutral'];
+            const negativeEmotions = ['sad', 'fear', 'angry', 'disgust', 'surprise'];
+
+            const startSeconds = adjusted.startSeconds;
+            const endSeconds = adjusted.endSeconds;
+            const totalDuration = endSeconds - startSeconds;
+            const segmentCount = Math.min(60, Math.max(10, totalDuration));
+            const segmentDuration = totalDuration / segmentCount;
+
+            for (let i = 0; i <= segmentCount; i++) {
+                const currentSeconds = startSeconds + (i * segmentDuration);
+                const timeLabel = secondsToTime(currentSeconds);
+                const segmentStart = timeToEmotionMinute(timeLabel);
+                const segmentEnd = timeToEmotionMinute(secondsToTime(currentSeconds + segmentDuration));
+
+                const segmentFrames = framesInRange.filter(frame => {
+                    const minute = frame.faces[0].minute;
+                    return minute >= segmentStart && minute < segmentEnd;
+                });
+
+                if (segmentFrames.length === 0 && i > 0) continue;
+
+                let positiveCount = 0, negativeCount = 0;
+                segmentFrames.forEach(frame => {
+                    if (frame.faces && frame.faces.length > 0) {
+                        const emotion = frame.faces[0].dominant_emotion;
+                        if (positiveEmotions.includes(emotion)) positiveCount++;
+                        else if (negativeEmotions.includes(emotion)) negativeCount++;
+                    }
+                });
+
+                const total = Math.max(1, segmentFrames.length);
+                labels.push(timeLabel);
+                timePoints.push(currentSeconds);
+                positiveData.push({ y: ((positiveCount / total) * 100).toFixed(1), count: positiveCount });
+                negativeData.push({ y: ((negativeCount / total) * 100).toFixed(1), count: negativeCount });
+            }
+
+            return { labels, positive: positiveData, negative: negativeData, timePoints };
+        }
+
+        function createSentimentChart(index) {
+            const item = transcript[index];
+            if (!item || !item.AStart || !item.AEnd) return;
+
+            const chartContainer = document.getElementById('emotionChartContainer');
+            chartContainer.style.display = 'block';
+
+            const canvas = document.getElementById('sentimentChart');
+            const ctx = canvas.getContext('2d');
+
+            if (sentimentChart) sentimentChart.destroy();
+
+            const sentimentData = getSentimentDataForRange(item);
+            if (sentimentData.labels.length === 0) {
+                chartContainer.style.display = 'none';
+                return;
+            }
+
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#F8FAFC' : '#111827';
+            const gridColor = isDark ? '#475569' : '#D1D5DB';
+
+            sentimentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sentimentData.labels,
+                    datasets: [{
+                        label: 'Positive',
+                        data: sentimentData.positive.map(d => d.y),
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        counts: sentimentData.positive.map(d => d.count)
+                    }, {
+                        label: 'Negative',
+                        data: sentimentData.negative.map(d => d.y),
+                        borderColor: '#DC2626',
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        counts: sentimentData.negative.map(d => d.count)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const dataIndex = elements[0].index;
+                            const timeInSeconds = sentimentData.timePoints[dataIndex];
+                            const video = document.getElementById('candidateVideo');
+                            video.currentTime = timeInSeconds;
+                            video.play();
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, labels: { color: textColor, usePointStyle: true, padding: 15 }},
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: isDark ? '#1E293B' : 'white',
+                            titleColor: textColor,
+                            bodyColor: textColor,
+                            borderColor: gridColor,
+                            borderWidth: 1,
+                            callbacks: {
+                                title: function(context) { return 'Time: ' + context[0].label; },
+                                label: function(context) {
+                                    const count = context.dataset.counts[context.dataIndex];
+                                    return `${context.dataset.label}: ${context.parsed.y}% (${count} frames)`;
+                                }
+                            }
+                        },
+                        zoom: {
+                            zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+                            pan: { enabled: true, mode: 'x' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Time (MM:SS)', color: textColor, font: { size: 13, weight: 'bold' }},
+                            ticks: { color: textColor, maxRotation: 45, minRotation: 0 },
+                            grid: { color: gridColor }
+                        },
+                        y: {
+                            title: { display: true, text: 'Emotion Intensity (%)', color: textColor, font: { size: 13, weight: 'bold' }},
+                            ticks: { color: textColor, callback: function(value) { return value + '%'; }},
+                            grid: { color: gridColor },
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function createDetailedEmotionChart(index) {
+            const item = transcript[index];
+            if (!item || !item.AStart || !item.AEnd) return;
+
+            const framesInRange = getEmotionDataForRange(item);
+            if (framesInRange.length === 0) return;
+
+            const canvas = document.getElementById('detailedEmotionChart');
+            const ctx = canvas.getContext('2d');
+
+            if (detailedChart) detailedChart.destroy();
+
+            const emotions = ['angry', 'happy', 'sad', 'fear', 'surprise', 'disgust', 'neutral'];
+            const adjusted = getAdjustedAnswerTimes(item);
+            const startSeconds = adjusted.startSeconds;
+            const endSeconds = adjusted.endSeconds;
+            const totalDuration = endSeconds - startSeconds;
+            const segmentCount = Math.min(60, Math.max(10, totalDuration));
+            const segmentDuration = totalDuration / segmentCount;
+
+            const labels = [], timePoints = [];
+
+            for (let i = 0; i <= segmentCount; i++) {
+                const currentSeconds = startSeconds + (i * segmentDuration);
+                labels.push(secondsToTime(currentSeconds));
+                timePoints.push(currentSeconds);
+            }
+
+            const datasets = emotions.map(emotion => {
+                const data = [];
+
+                for (let i = 0; i <= segmentCount; i++) {
+                    const currentSeconds = startSeconds + (i * segmentDuration);
+                    const segmentStart = timeToEmotionMinute(secondsToTime(currentSeconds));
+                    const segmentEnd = timeToEmotionMinute(secondsToTime(currentSeconds + segmentDuration));
+
+                    const segmentFrames = framesInRange.filter(frame => {
+                        const minute = frame.faces[0].minute;
+                        return minute >= segmentStart && minute < segmentEnd;
+                    });
+
+                    if (segmentFrames.length === 0) {
+                        data.push(0);
+                        continue;
+                    }
+
+                    let totalIntensity = 0;
+                    segmentFrames.forEach(frame => {
+                        if (frame.faces && frame.faces.length > 0 && frame.faces[0].emotions) {
+                            totalIntensity += frame.faces[0].emotions[emotion] || 0;
+                        }
+                    });
+
+                    const avgIntensity = totalIntensity / segmentFrames.length;
+                    data.push(avgIntensity.toFixed(2));
+                }
+
+                return {
+                    label: emotion.charAt(0).toUpperCase() + emotion.slice(1),
+                    data: data,
+                    borderColor: emotionColors[emotion],
+                    backgroundColor: emotionColors[emotion] + '20',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    hidden: false
+                };
+            });
+
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#F8FAFC' : '#111827';
+            const gridColor = isDark ? '#475569' : '#D1D5DB';
+
+            detailedChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: labels, datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const dataIndex = elements[0].index;
+                            const timeInSeconds = timePoints[dataIndex];
+                            const video = document.getElementById('reportVideo');
+                            video.currentTime = timeInSeconds;
+                            video.play();
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: isDark ? '#1E293B' : 'white',
+                            titleColor: textColor,
+                            bodyColor: textColor,
+                            borderColor: gridColor,
+                            borderWidth: 1,
+                            callbacks: {
+                                title: function(context) { return 'Time: ' + context[0].label; },
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y}%`;
+                                }
+                            }
+                        },
+                        zoom: {
+                            zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' },
+                            pan: { enabled: true, mode: 'x' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Time (MM:SS)', color: textColor, font: { size: 13, weight: 'bold' }},
+                            ticks: { color: textColor, maxRotation: 45, minRotation: 0 },
+                            grid: { color: gridColor }
+                        },
+                        y: {
+                            title: { display: true, text: 'Emotion Intensity (%)', color: textColor, font: { size: 13, weight: 'bold' }},
+                            ticks: { color: textColor, callback: function(value) { return value + '%'; }},
+                            grid: { color: gridColor },
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            createEmotionCheckboxes(emotions);
+        }
+
+        function createEmotionCheckboxes(emotions) {
+            const container = document.getElementById('emotionCheckboxes');
+            container.innerHTML = '';
+
+            emotions.forEach((emotion, index) => {
+                const checkbox = document.createElement('div');
+                checkbox.className = 'emotion-checkbox';
+                checkbox.innerHTML = `
+                    <input type="checkbox" id="emotion_${emotion}" checked onchange="toggleEmotion(${index})">
+                    <label for="emotion_${emotion}">
+                        <span class="emotion-color-box" style="background: ${emotionColors[emotion]};"></span>
+                        ${emotion.charAt(0).toUpperCase() + emotion.slice(1)}
+                    </label>
+                `;
+                container.appendChild(checkbox);
+            });
+        }
+
+        function toggleEmotion(index) {
+            if (!detailedChart) return;
+            const meta = detailedChart.getDatasetMeta(index);
+            meta.hidden = !meta.hidden;
+            detailedChart.update();
+        }
+
+        // Modal functions
+        function showQuestionModal() {
+            if (currentQAIndex === null) return;
+            const item = transcript[currentQAIndex];
+            document.getElementById('modalQuestionNumber').textContent = `Question ${currentQAIndex + 1}`;
+            document.getElementById('modalQuestionText').textContent = item.Question || 'N/A';
+            document.getElementById('questionModal').classList.add('active');
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('questionModal').classList.remove('active');
+        }
+
+        function showAnswerModal() {
+            if (currentQAIndex === null) return;
+            const item = transcript[currentQAIndex];
+            const adjusted = getAdjustedAnswerTimes(item);
+            document.getElementById('modalAnswerNumber').textContent = `Answer ${currentQAIndex + 1}`;
+            document.getElementById('modalAnswerText').textContent = item.Answer || 'N/A';
+            document.getElementById('modalAnswerTiming').innerHTML = `
+                <i class="bi bi-clock"></i>
+                <span>Duration: ${adjusted.startTime} - ${adjusted.endTime}</span>
+            `;
+            document.getElementById('answerModal').classList.add('active');
+        }
+
+        function closeAnswerModal() {
+            document.getElementById('answerModal').classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeQuestionModal();
+                closeAnswerModal();
+            }
+        }
+
+        // Navigation functions
+        function navigateReportPrev() {
+            if (currentQAIndex > 0) {
+                currentQAIndex = currentQAIndex - 1;
+                updateReportView(currentQAIndex);
+                playReportVideo(currentQAIndex);
+            }
+        }
+
+        function navigateReportNext() {
+            if (currentQAIndex < transcript.length - 1) {
+                currentQAIndex = currentQAIndex + 1;
+                updateReportView(currentQAIndex);
+                playReportVideo(currentQAIndex);
+            }
+        }
+
+        function updateReportView(index) {
+            document.getElementById('reportQuestionNumber').textContent = `Question ${index + 1} - Answer Analysis`;
+            calculateDetailedStats(index);
+            createDetailedEmotionChart(index);
+            updateReportNavigationButtons();
+        }
+
+        function updateReportNavigationButtons() {
+            const prevBtn = document.getElementById('reportPrevBtn');
+            const nextBtn = document.getElementById('reportNextBtn');
+            
+            prevBtn.disabled = currentQAIndex === 0;
+            nextBtn.disabled = currentQAIndex === transcript.length - 1;
+        }
+
+        function calculateDetailedStats(index) {
+            const item = transcript[index];
+            const framesInRange = getEmotionDataForRange(item);
+            
+            if (framesInRange.length === 0) {
+                document.getElementById('totalEmotions').textContent = '0';
+                document.getElementById('positiveEmotions').textContent = '0';
+                document.getElementById('negativeEmotions').textContent = '0';
+                document.getElementById('answerDuration').textContent = '00:00';
+                return;
+            }
+
+            const positiveEmotions = ['happy', 'neutral'];
+            const negativeEmotions = ['sad', 'fear', 'angry', 'disgust', 'surprise'];
+            
+            let positiveCount = 0, negativeCount = 0;
+            
+            framesInRange.forEach(frame => {
+                if (frame.faces && frame.faces.length > 0) {
+                    const emotion = frame.faces[0].dominant_emotion;
+                    if (positiveEmotions.includes(emotion)) positiveCount++;
+                    else if (negativeEmotions.includes(emotion)) negativeCount++;
+                }
+            });
+
+            const adjusted = getAdjustedAnswerTimes(item);
+            const duration = adjusted.endSeconds - adjusted.startSeconds;
+
+            document.getElementById('totalEmotions').textContent = framesInRange.length;
+            document.getElementById('positiveEmotions').textContent = positiveCount;
+            document.getElementById('negativeEmotions').textContent = negativeCount;
+            document.getElementById('answerDuration').textContent = secondsToTime(duration);
+        }
+
+        function playReportVideo(index) {
+            const item = transcript[index];
+            const adjusted = getAdjustedAnswerTimes(item);
+            const video = document.getElementById('reportVideo');
+            
+            video.currentTime = adjusted.startSeconds;
+            video.play();
+        }
+
+        function showReportView(index) {
+            currentQAIndex = index;
+            document.getElementById('meetingContainer').style.display = 'none';
+            document.getElementById('reportContainer').style.display = 'block';
+            
+            const reportVideo = document.getElementById('reportVideo');
+            reportVideo.src = CONFIG.videoUrl;
+            
+            updateReportView(index);
+            playReportVideo(index);
+            
+            // Setup emotion indicator for report video
+            const reportEmotionIndicator = document.getElementById('reportEmotionIndicator');
+            const reportEmotionEmoji = document.getElementById('reportEmotionEmoji');
+            const reportEmotionName = document.getElementById('reportEmotionName');
+            
+            reportVideo.addEventListener('timeupdate', () => {
+                updateEmotionIndicator(reportVideo, reportEmotionIndicator, reportEmotionEmoji, reportEmotionName, transcript[currentQAIndex]);
+            });
+        }
+
+        function backToPlayback() {
+            document.getElementById('reportContainer').style.display = 'none';
+            document.getElementById('meetingContainer').style.display = 'block';
+            
+            const reportVideo = document.getElementById('reportVideo');
+            reportVideo.pause();
+        }
+
+        // Transcript table functions
+        function renderTranscriptTable() {
+            const tbody = document.getElementById('transcriptBody');
+            tbody.innerHTML = '';
+
+            transcript.forEach((item, index) => {
+                const adjusted = getAdjustedAnswerTimes(item);
+                const row = document.createElement('tr');
+                row.dataset.index = index;
+                
+                row.innerHTML = `
+                    <td style="font-weight: 600;">${index + 1}</td>
+                    <td>
+                        <div class="truncate-text" title="${item.Question || 'N/A'}">
+                            ${item.Question || 'N/A'}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="truncate-text" title="${item.Answer || 'N/A'}">
+                            ${item.Answer || 'N/A'}
+                        </div>
+                    </td>
+                    <td style="font-family: monospace;">${adjusted.startTime} - ${adjusted.endTime}</td>
+                    <td>
+                        <button class="play-btn-inline" onclick="playAnswer(${index})">
+                            <i class="bi bi-play-fill"></i>
+                            Play
+                        </button>
+                    </td>
+                `;
+
+                row.addEventListener('click', (e) => {
+                    if (!e.target.closest('button')) {
+                        selectQA(index);
+                    }
+                });
+
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('transcriptLoading').style.display = 'none';
+            document.getElementById('transcriptTableWrapper').style.display = 'block';
+        }
+
+        function selectQA(index) {
+            currentQAIndex = index;
+            const item = transcript[index];
+            
+            // Update selected row
+            const rows = document.querySelectorAll('.transcript-table tbody tr');
+            rows.forEach(row => row.classList.remove('selected'));
+            rows[index].classList.add('selected');
+            
+            // Update Q&A display
+            const qaPlaceholder = document.getElementById('qaPlaceholder');
+            const qaDisplayContent = document.getElementById('qaDisplayContent');
+            const qaPlayBtn = document.getElementById('qaPlayBtn');
+            
+            qaPlaceholder.style.display = 'none';
+            qaDisplayContent.style.display = 'flex';
+            qaPlayBtn.style.display = 'flex';
+            
+            const adjusted = getAdjustedAnswerTimes(item);
+            
+            qaDisplayContent.innerHTML = `
+                <div class="qa-item">
+                    <h4><i class="bi bi-question-circle"></i> Question ${index + 1}</h4>
+                    <p>${item.Question || 'N/A'}</p>
+                </div>
+                <div class="qa-item">
+                    <h4><i class="bi bi-chat-left-text"></i> Answer ${index + 1}</h4>
+                    <p>${item.Answer || 'N/A'}</p>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">
+                        <i class="bi bi-clock"></i> ${adjusted.startTime} - ${adjusted.endTime}
+                    </p>
+                </div>
+            `;
+            
+            updateQANavigationButtons();
+            createSentimentChart(index);
+        }
+
+        function updateQANavigationButtons() {
+            const prevBtn = document.getElementById('prevQABtn');
+            const nextBtn = document.getElementById('nextQABtn');
+            
+            prevBtn.disabled = currentQAIndex === 0;
+            nextBtn.disabled = currentQAIndex === transcript.length - 1;
+        }
+
+        function navigateQAPrev() {
+            if (currentQAIndex > 0) {
+                selectQA(currentQAIndex - 1);
+            }
+        }
+
+        function navigateQANext() {
+            if (currentQAIndex < transcript.length - 1) {
+                selectQA(currentQAIndex + 1);
+            }
+        }
+
+        function playAnswer(index) {
+            selectQA(index);
+            playCurrentQA();
+        }
+
+        function playCurrentQA() {
+            if (currentQAIndex === null) return;
+            
+            const item = transcript[currentQAIndex];
+            const adjusted = getAdjustedAnswerTimes(item);
+            const video = document.getElementById('candidateVideo');
+            const playBtn = document.getElementById('qaPlayBtn');
+            
+            video.currentTime = adjusted.startSeconds;
+            video.play();
+            
+            playBtn.classList.add('playing');
+            playBtn.innerHTML = '<i class="bi bi-pause-fill"></i> Pause';
+            
+            const checkTime = setInterval(() => {
+                if (video.currentTime >= adjusted.endSeconds || video.paused) {
+                    video.pause();
+                    playBtn.classList.remove('playing');
+                    playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Play';
+                    clearInterval(checkTime);
+                }
+            }, 100);
+        }
+
+        function toggleQAPlay() {
+            const video = document.getElementById('candidateVideo');
+            const playBtn = document.getElementById('qaPlayBtn');
+            
+            if (video.paused) {
+                playCurrentQA();
+            } else {
+                video.pause();
+                playBtn.classList.remove('playing');
+                playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Play';
+            }
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'bi bi-sun-fill';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'bi bi-moon-fill';
+                localStorage.setItem('theme', 'dark');
+            }
+            
+            // Update charts if they exist
+            if (currentQAIndex !== null) {
+                createSentimentChart(currentQAIndex);
+                if (document.getElementById('reportContainer').style.display !== 'none') {
+                    createDetailedEmotionChart(currentQAIndex);
+                }
+            }
+        }
+
+        // Initialize theme from localStorage
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'bi bi-moon-fill';
+            }
+        }
+
+        // Initialize application
+        async function initApp() {
+            initTheme();
+            
+            // Load video
+            const candidateVideo = document.getElementById('candidateVideo');
+            candidateVideo.src = CONFIG.videoUrl;
+            
+            // Setup emotion indicator
+            const emotionIndicator = document.getElementById('emotionIndicator');
+            const emotionEmoji = document.getElementById('emotionEmoji');
+            const emotionName = document.getElementById('emotionName');
+            
+            candidateVideo.addEventListener('timeupdate', () => {
+                if (currentQAIndex !== null) {
+                    updateEmotionIndicator(candidateVideo, emotionIndicator, emotionEmoji, emotionName, transcript[currentQAIndex]);
+                }
+            });
+            
+            // Fetch data
+            await fetchOffsetTime();
+            const transcriptSuccess = await fetchTranscript();
+            const emotionSuccess = await fetchEmotionData();
+            
+            if (transcriptSuccess) {
+                renderTranscriptTable();
+            } else {
+                document.getElementById('transcriptLoading').style.display = 'none';
+                document.getElementById('transcriptError').style.display = 'block';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('prevQABtn').addEventListener('click', navigateQAPrev);
+        document.getElementById('nextQABtn').addEventListener('click', navigateQANext);
+        document.getElementById('qaPlayBtn').addEventListener('click', toggleQAPlay);
+        document.getElementById('viewDetailedBtn').addEventListener('click', () => {
+            if (currentQAIndex !== null) {
+                showReportView(currentQAIndex);
+            }
+        });
+        document.getElementById('backToPlaybackBtn').addEventListener('click', backToPlayback);
+        document.getElementById('reportPrevBtn').addEventListener('click', navigateReportPrev);
+        document.getElementById('reportNextBtn').addEventListener('click', navigateReportNext);
+        document.getElementById('showQuestionBtn').addEventListener('click', showQuestionModal);
+        document.getElementById('showAnswerBtn').addEventListener('click', showAnswerModal);
+
+        // Start the application
+        initApp();
+    </script>
+</body>
+</html>
